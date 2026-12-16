@@ -20,14 +20,31 @@ namespace ECO::Shops
 
 		RE::TESDataHandler* Data() { return RE::TESDataHandler::GetSingleton(); }
 
+		// The plugin's forms are found by editor ID first. TESDataHandler::LookupForm(localID, "TradeEmpire.esp")
+		// walks the game's file list and reads TESFile::compileIndex / smallFileCompileIndex, which on
+		// Skyrim 1.5.97 came back empty ("TradeEmpire.esp is missing or not enabled"), while the editor ID map
+		// is a plain game global that works the same on every runtime. The old lookup stays as the fallback.
 		RE::TESBoundObject* StallBase()
 		{
+			if (auto* form = RE::TESForm::LookupByEditorID<RE::TESBoundObject>("TradeEmpire_MarketStall"sv)) {
+				return form;
+			}
 			auto* handler = Data();
 			return handler ? handler->LookupForm<RE::TESBoundObject>(kStallBaseLocal, kPluginFile) : nullptr;
 		}
 
 		RE::TESObjectREFR* ChestInSlot(std::uint32_t a_slot)
 		{
+			static constexpr std::array kChestEditorIDs{
+				"TradeEmpire_StockChest01"sv, "TradeEmpire_StockChest02"sv, "TradeEmpire_StockChest03"sv, "TradeEmpire_StockChest04"sv,
+				"TradeEmpire_StockChest05"sv, "TradeEmpire_StockChest06"sv, "TradeEmpire_StockChest07"sv, "TradeEmpire_StockChest08"sv,
+			};
+			static_assert(kChestEditorIDs.size() == kStockSlots);
+			if (a_slot < kChestEditorIDs.size()) {
+				if (auto* ref = RE::TESForm::LookupByEditorID<RE::TESObjectREFR>(kChestEditorIDs[a_slot])) {
+					return ref;
+				}
+			}
 			auto* handler = Data();
 			if (!handler || a_slot >= kStockSlots) {
 				return nullptr;
