@@ -25,9 +25,9 @@ Single-player for now: in Skyrim Together, each player's stall is their own, and
 
 | | Version |
 |---|---|
-| Skyrim Special Edition (Steam) | 1.7.104 (1.6.1170 should also work) |
-| SKSE64 | 2.3.x for 1.7.104 |
-| Address Library for SKSE Plugins | the 1.7.104 version |
+| Skyrim Special Edition (Steam) | 1.5.97, 1.6.629 – 1.6.1170, or 1.7.104 (one DLL for all of them) |
+| SKSE64 | the build matching your game: 2.0.20 for 1.5.97, 2.2.x for 1.6.1170, 2.3.x for 1.7.104 |
+| Address Library for SKSE Plugins | the file for your game version (`version-1-5-97-0.bin` for 1.5.97; "All in One" v13 or newer for 1.7.x) |
 | SkyUI + MCM Helper | for the settings menu |
 
 ## Install
