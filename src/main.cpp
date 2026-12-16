@@ -49,7 +49,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SetupLog();
 	SKSE::Init(a_skse);
-	SKSE::log::info("{} {} loading on Skyrim {}", ECO::kModName, SKSE::PluginVersionData::GetSingleton()->GetPluginVersion().string("."),
+	SKSE::log::info("{} {} loading on Skyrim {}", ECO::kModName, SKSE::PluginDeclaration::GetSingleton()->GetVersion().string("."),
 		a_skse->RuntimeVersion().string("."));
 
 	ECO::Serialization::Register();

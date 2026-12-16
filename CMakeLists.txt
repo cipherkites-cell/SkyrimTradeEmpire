@@ -13,7 +13,7 @@ if("${PROJECT_SOURCE_DIR}" STREQUAL "${PROJECT_BINARY_DIR}")
 	message(FATAL_ERROR "In-source builds are not allowed; use a build directory.")
 endif()
 
-# One DLL for Skyrim SE 1.5.97 and for the Anniversary layout (1.6.629+, including 1.7.104):
+# One DLL for Skyrim SE 1.5.97 and the Anniversary layout (1.6.629+, including 1.7.104):
 # CommonLibSSE-NG multi-targeting resolves every game address at run time through Address Library.
 set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
 set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
@@ -21,6 +21,8 @@ set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/lib/commonlibsse-ng" CommonLibSSE EXCLUDE_FROM_ALL)
+get_target_property(COMMONLIB_SRC_DIR CommonLibSSE SOURCE_DIR)
+include("${COMMONLIB_SRC_DIR}/cmake/CommonLibSSE.cmake")
 
 set(SOURCES
 	src/main.cpp
@@ -33,19 +35,13 @@ set(SOURCES
 	src/Serialization.cpp
 )
 
-# Not add_commonlibsse_plugin(): it emits the new SKSE plugin API (SKSEPlugin_Query + PluginDeclaration),
-# which only SKSE 2.2+ reads. The SKSE build for Skyrim 1.5.97 is 2.0.20 and only understands the
-# legacy SKSEPlugin_Version (PluginVersionData), so that declaration is written in src/PluginVersion.cpp.
-# Every SKSE version, old and new, accepts the legacy form.
-add_library(${PROJECT_NAME} SHARED ${SOURCES} src/PluginVersion.cpp)
-target_link_libraries(${PROJECT_NAME} PUBLIC CommonLibSSE::CommonLibSSE)
+add_commonlibsse_plugin(${PROJECT_NAME}
+	AUTHOR "Eoinknd16"
+	SOURCES ${SOURCES}
+)
 
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
-target_compile_definitions(${PROJECT_NAME} PRIVATE
-	WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE
-	TRADEEMPIRE_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
-	TRADEEMPIRE_VERSION_MINOR=${PROJECT_VERSION_MINOR}
-	TRADEEMPIRE_VERSION_PATCH=${PROJECT_VERSION_PATCH})
+target_compile_definitions(${PROJECT_NAME} PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
 target_include_directories(${PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_precompile_headers(${PROJECT_NAME} PRIVATE include/PCH.h)
 
